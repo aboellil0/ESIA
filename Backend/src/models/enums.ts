@@ -23,13 +23,9 @@ export enum ProductSize {
 }
 
 export enum OrderStatus {
-  PENDING = "pending",
-  PENDING_PAYMENT = "pending_payment",
   ACCEPTED = "accepted",
   REJECTED = "rejected",
   SHIPPED = "shipped",
-  DELIVERED = "delivered",
-  CANCELLED = "cancelled",
 }
 export enum UserRole {
   USER = "user",

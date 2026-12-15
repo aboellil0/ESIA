@@ -79,7 +79,7 @@ class OrderServiceImpl {
         address: input.address,
         city: input.city ?? null,
         totalAmount: input.totalAmount,
-        status: input.paymentData ? OrderStatus.PENDING_PAYMENT : OrderStatus.PENDING,
+        status: OrderStatus.ACCEPTED,
         notes: input.notes ?? null,
         paymentStatus: input.paymentData ? PaymentStatus.SUBMITTED : PaymentStatus.NOT_SUBMITTED,
         paymentMethod: input.paymentData?.paymentMethod ?? null,
@@ -234,14 +234,12 @@ class OrderServiceImpl {
       throw new AppError("Order not found", 404);
     }
 
-    const validTransitions: Record<OrderStatus, OrderStatus[]> = {
-      [OrderStatus.PENDING]: [OrderStatus.PENDING_PAYMENT, OrderStatus.ACCEPTED, OrderStatus.REJECTED, OrderStatus.CANCELLED],
-      [OrderStatus.PENDING_PAYMENT]: [OrderStatus.ACCEPTED, OrderStatus.REJECTED, OrderStatus.CANCELLED],
-      [OrderStatus.ACCEPTED]: [OrderStatus.SHIPPED, OrderStatus.CANCELLED, OrderStatus.REJECTED],
-      [OrderStatus.REJECTED]: [OrderStatus.CANCELLED],
-      [OrderStatus.SHIPPED]: [OrderStatus.DELIVERED, OrderStatus.CANCELLED],
-      [OrderStatus.DELIVERED]: [],
-      [OrderStatus.CANCELLED]: [],
+    const validTransitions: Record<string, OrderStatus[]> = {
+      [OrderStatus.ACCEPTED]: [OrderStatus.REJECTED, OrderStatus.SHIPPED],
+      [OrderStatus.REJECTED]: [],
+      [OrderStatus.SHIPPED]: [],
+      pending: [OrderStatus.ACCEPTED, OrderStatus.REJECTED, OrderStatus.SHIPPED],
+      pending_payment: [OrderStatus.ACCEPTED, OrderStatus.REJECTED, OrderStatus.SHIPPED],
     };
 
     const allowed = validTransitions[order.status] || [];

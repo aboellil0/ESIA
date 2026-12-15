@@ -7,13 +7,9 @@ import type { AppUser } from "../lib/authSession";
 type Tab = "info" | "orders" | "security";
 
 const statusLabels: Record<string, string> = {
-  pending: "قيد المراجعة",
-  pending_payment: "بانتظار الدفع",
-  accepted: "مقبول",
+  accepted: "مؤكد",
   rejected: "مرفوض",
   shipped: "تم الشحن",
-  delivered: "تم التسليم",
-  cancelled: "ملغي",
 };
 
 const paymentStatusLabels: Record<string, string> = {

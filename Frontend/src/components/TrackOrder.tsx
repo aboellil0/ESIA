@@ -3,13 +3,9 @@ import { getApiErrorMessage } from "../lib/api";
 import { ordersService } from "../services/orders";
 
 const statusLabels: Record<string, string> = {
-  pending: "قيد المراجعة",
-  pending_payment: "بانتظار الدفع",
-  accepted: "مقبول",
+  accepted: "مؤكد",
   rejected: "مرفوض",
   shipped: "تم الشحن",
-  delivered: "تم التسليم",
-  cancelled: "ملغي",
 };
 const paymentStatusLabels: Record<string, string> = {
   not_submitted: "لم يُرسل",

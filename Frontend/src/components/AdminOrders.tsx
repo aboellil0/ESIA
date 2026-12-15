@@ -30,22 +30,14 @@ type Order = {
 };
 
 const statuses = [
-  "pending",
-  "pending_payment",
   "accepted",
   "rejected",
   "shipped",
-  "delivered",
-  "cancelled",
 ];
 const statusName: Record<string, string> = {
-  pending: "قيد المراجعة",
-  pending_payment: "بانتظار الدفع",
-  accepted: "مقبول",
+  accepted: "مؤكد",
   rejected: "مرفوض",
   shipped: "تم الشحن",
-  delivered: "تم التسليم",
-  cancelled: "ملغي",
 };
 const inputClass =
   "rounded-xl border bg-white px-3 py-2 text-sm outline-none focus:border-[#9a4f63]";
@@ -361,12 +353,7 @@ export default function AdminOrders({
         >
           <div className="mx-auto my-8 max-w-3xl rounded-3xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs text-gray-500">تفاصيل الطلب</p>
-                <h2 className="mt-1 text-2xl font-bold">
-                  {selected.orderNumber}
-                </h2>
-              </div>
+              <h2 className="text-2xl font-bold">تفاصيل الطلب</h2>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
@@ -377,46 +364,21 @@ export default function AdminOrders({
             </div>
             <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
               <p>
-                <strong>العميل:</strong> {selected.customerName}
+                <strong>اسم العميل:</strong> {selected.customerName}
               </p>
               <p>
-                <strong>الهاتف:</strong> {selected.phone}
+                <strong>رقم الهاتف:</strong> {selected.phone}
               </p>
               <p>
-                <strong>البريد:</strong> {selected.email}
-              </p>
-              <p>
-                <strong>الدفع:</strong> {selected.paymentStatus}
+                <strong>المحافظة:</strong> {selected.city || "—"}
               </p>
               <p className="sm:col-span-2">
                 <strong>العنوان:</strong> {selected.address}
-                {selected.city ? "، " + selected.city : ""}
               </p>
             </div>
-            <div className="mt-5 space-y-2">
-              {selected.items?.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex justify-between rounded-xl bg-[#fbf5ef] p-3 text-sm"
-                >
-                  <span>
-                    {item.productName} ·{" "}
-                    {item.colorNameAr ?? item.colorNameEn ?? "—"} ·{" "}
-                    {item.size ?? "—"} × {item.quantity}
-                  </span>
-                  <span>{Number(item.unitPrice).toLocaleString()} ج.م</span>
-                </div>
-              ))}
-            </div>
-            <p
-              className="mt-4 text-left text-lg font-bold"
-              style={{ color: "var(--rose-deep)" }}
-            >
-              الإجمالي: {Number(selected.totalAmount).toLocaleString()} ج.م
-            </p>
-            {selected.proofImageUrl && (
-              <div className="mt-4">
-                <p className="mb-2 text-sm font-semibold">إيصال الدفع</p>
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-semibold">إيصال الدفع</p>
+              {selected.proofImageUrl ? (
                 <a
                   href={selected.proofImageUrl}
                   target="_blank"
@@ -428,8 +390,10 @@ export default function AdminOrders({
                     className="max-h-64 rounded-xl border object-contain"
                   />
                 </a>
-              </div>
-            )}
+              ) : (
+                <p className="text-sm text-gray-500">لا يوجد إيصال دفع</p>
+              )}
+            </div>
 
             {selected.paymentStatus === "submitted" && (
               <section

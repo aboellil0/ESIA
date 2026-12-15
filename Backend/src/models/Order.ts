@@ -46,7 +46,7 @@ export class Order {
   @Expose()
   city!: string | null;
 
-  @Column({ type: "enum", enum: OrderStatus, default: OrderStatus.PENDING })
+  @Column({ type: "enum", enum: OrderStatus, default: OrderStatus.ACCEPTED })
   @Index()
   @Expose()
   status!: OrderStatus;

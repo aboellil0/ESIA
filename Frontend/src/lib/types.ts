@@ -4,13 +4,9 @@
 export type UserRole = "user" | "admin";
 
 export type OrderStatus =
-  | "pending"
-  | "pending_payment"
   | "accepted"
   | "rejected"
-  | "shipped"
-  | "delivered"
-  | "cancelled";
+  | "shipped";
 
 export type PaymentStatus =
   | "not_submitted"

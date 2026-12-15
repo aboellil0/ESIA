@@ -787,7 +787,7 @@ export default function AdminProducts({
                             <img
                               src={thumb}
                               alt=""
-                              className="h-14 w-12 shrink-0 rounded-lg bg-[#fbf5ef] object-contain p-1"
+                              className="h-14 w-12 shrink-0 rounded-lg bg-[#fbf5ef] object-cover"
                             />
                           ) : (
                             <span className="h-14 w-12 shrink-0 rounded-lg bg-[#f5e9e8]" />
@@ -1119,7 +1119,7 @@ export default function AdminProducts({
                         <img
                           src={coverPreview}
                           alt="الغلاف"
-                          className="h-36 w-28 rounded-xl border object-contain"
+                          className="h-36 w-28 rounded-xl border object-cover"
                           style={{ borderColor: "var(--line)" }}
                         />
                       ) : (
@@ -1227,7 +1227,7 @@ export default function AdminProducts({
                               <img
                                 src={image.imageUrl}
                                 alt=""
-                                className="h-44 w-full object-contain"
+                                className="h-44 w-full object-cover"
                               />
                               <div className="flex flex-wrap items-center justify-between gap-1 p-2 text-xs">
                                 <span>ترتيب {image.sortOrder + 1}</span>
