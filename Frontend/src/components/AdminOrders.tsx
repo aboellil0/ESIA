@@ -11,12 +11,10 @@ type Order = {
   address: string;
   city?: string | null;
   status: string;
-  paymentStatus: string;
   totalAmount: number;
   trackingNumber?: string | null;
   notes?: string | null;
   proofImageUrl?: string | null;
-  rejectionReason?: string | null;
   createdAt: string;
   items?: Array<{
     id: number;
@@ -29,13 +27,9 @@ type Order = {
   }>;
 };
 
-const statuses = [
-  "accepted",
-  "rejected",
-  "shipped",
-];
+const statuses = ["accepted", "rejected", "shipped"];
 const statusName: Record<string, string> = {
-  accepted: "مؤكد",
+  accepted: "تم تأكيد الطلب",
   rejected: "مرفوض",
   shipped: "تم الشحن",
 };
@@ -58,12 +52,10 @@ export default function AdminOrders({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
-  const [paymentFilter, setPaymentFilter] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [nextStatus, setNextStatus] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
-  const [rejectionReason, setRejectionReason] = useState("");
   const [notes, setNotes] = useState("");
 
   const loadOrders = useCallback(async () => {
@@ -74,7 +66,6 @@ export default function AdminOrders({
         page,
         limit: 20,
         status: statusFilter || undefined,
-        paymentStatus: paymentFilter || undefined,
       });
       setOrders(Array.isArray(result?.orders) ? result.orders : []);
       setTotalPages(Math.max(1, Number(result?.pagination?.totalPages ?? 1)));
@@ -84,7 +75,7 @@ export default function AdminOrders({
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, paymentFilter]);
+  }, [page, statusFilter]);
 
   useEffect(() => {
     void loadOrders();
@@ -99,7 +90,6 @@ export default function AdminOrders({
       setNextStatus(order.status);
       setTrackingNumber(order.trackingNumber ?? "");
       setNotes(order.notes ?? "");
-      setRejectionReason(order.rejectionReason ?? "");
     } catch (loadError) {
       setError(getApiErrorMessage(loadError));
     } finally {
@@ -119,31 +109,6 @@ export default function AdminOrders({
       })) as Order;
       setSelected(updated);
       setNotice("تم تحديث حالة الطلب.");
-      await loadOrders();
-    } catch (saveError) {
-      setError(getApiErrorMessage(saveError));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const verifyPayment = async (action: "verify" | "reject") => {
-    if (!selected) return;
-    if (action === "reject" && !rejectionReason.trim()) {
-      setError("اكتب سبب رفض الدفع أولاً.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const updated = (await ordersService.verifyPayment(selected.id, {
-        action,
-        rejectionReason:
-          action === "reject" ? rejectionReason.trim() : undefined,
-      })) as Order;
-      setSelected(updated);
-      setNotice(action === "verify" ? "تم اعتماد الدفع." : "تم رفض الدفع.");
       await loadOrders();
     } catch (saveError) {
       setError(getApiErrorMessage(saveError));
@@ -255,21 +220,6 @@ export default function AdminOrders({
               </option>
             ))}
           </select>
-          <select
-            aria-label="حالة الدفع"
-            value={paymentFilter}
-            onChange={(event) => {
-              setPaymentFilter(event.target.value);
-              setPage(1);
-            }}
-            className={inputClass}
-          >
-            <option value="">كل حالات الدفع</option>
-            <option value="not_submitted">لم يرسل</option>
-            <option value="submitted">مقدم للمراجعة</option>
-            <option value="verified">تم التحقق</option>
-            <option value="rejected">مرفوض</option>
-          </select>
         </section>
         {loading ? (
           <p role="status" className="py-16 text-center">
@@ -314,9 +264,6 @@ export default function AdminOrders({
                     {Number(order.totalAmount).toLocaleString()} ج.م
                   </strong>
                 </div>
-                <p className="mt-2 text-xs text-gray-600">
-                  حالة الدفع: {order.paymentStatus}
-                </p>
               </button>
             ))}
           </div>
@@ -364,10 +311,10 @@ export default function AdminOrders({
             </div>
             <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
               <p>
-                <strong>اسم العميل:</strong> {selected.customerName}
+                <strong>الاسم:</strong> {selected.customerName}
               </p>
               <p>
-                <strong>رقم الهاتف:</strong> {selected.phone}
+                <strong>الرقم:</strong> {selected.phone}
               </p>
               <p>
                 <strong>المحافظة:</strong> {selected.city || "—"}
@@ -377,7 +324,7 @@ export default function AdminOrders({
               </p>
             </div>
             <div className="mt-4">
-              <p className="mb-2 text-sm font-semibold">إيصال الدفع</p>
+              <p className="mb-2 text-sm font-semibold">ايصال الدفع</p>
               {selected.proofImageUrl ? (
                 <a
                   href={selected.proofImageUrl}
@@ -394,42 +341,9 @@ export default function AdminOrders({
                 <p className="text-sm text-gray-500">لا يوجد إيصال دفع</p>
               )}
             </div>
-
-            {selected.paymentStatus === "submitted" && (
-              <section
-                className="mt-6 rounded-2xl border p-4"
-                style={{ borderColor: "var(--line)" }}
-              >
-                <h3 className="font-bold">مراجعة الدفع</h3>
-                <label className="mt-3 block text-sm">
-                  سبب الرفض عند الحاجة
-                  <input
-                    value={rejectionReason}
-                    onChange={(event) => setRejectionReason(event.target.value)}
-                    className={inputClass + " mt-1 w-full"}
-                  />
-                </label>
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void verifyPayment("verify")}
-                    className={buttonClass + " text-white"}
-                    style={{ background: "var(--green)" }}
-                  >
-                    اعتماد الدفع
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void verifyPayment("reject")}
-                    className={buttonClass + " bg-red-50 text-red-700"}
-                  >
-                    رفض الدفع
-                  </button>
-                </div>
-              </section>
-            )}
+            <p className="mt-4 text-sm">
+              <strong>ملاحظات:</strong> {selected.notes || "—"}
+            </p>
 
             <section
               className="mt-6 grid gap-3 rounded-2xl border p-4 md:grid-cols-[1fr_1fr_auto]"
@@ -440,13 +354,20 @@ export default function AdminOrders({
                 <select
                   value={nextStatus}
                   onChange={(event) => setNextStatus(event.target.value)}
+                  disabled={selected.status !== "accepted"}
                   className={inputClass + " mt-1 w-full"}
                 >
-                  {statuses.map((status) => (
-                    <option key={status} value={status}>
-                      {statusName[status]}
-                    </option>
-                  ))}
+                  {statuses
+                    .filter((status) =>
+                      selected.status === "accepted"
+                        ? status !== "accepted"
+                        : status === selected.status,
+                    )
+                    .map((status) => (
+                      <option key={status} value={status}>
+                        {statusName[status]}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label className="text-sm">
@@ -473,7 +394,7 @@ export default function AdminOrders({
               style={{ borderColor: "var(--line)" }}
             >
               <label className="block text-sm font-semibold">
-                ملاحظات الطلب
+                ملاحظات
                 <textarea
                   rows={3}
                   value={notes}

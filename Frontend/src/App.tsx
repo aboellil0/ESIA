@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -15,7 +23,10 @@ import AdminCatalog from "./components/AdminCatalog";
 import Checkout from "./components/Checkout";
 import Storefront from "./components/Storefront";
 import AuthPage from "./components/AuthPage";
-import CheckEmail, { clearPendingEmail, rememberPendingEmail } from "./components/CheckEmail";
+import CheckEmail, {
+  clearPendingEmail,
+  rememberPendingEmail,
+} from "./components/CheckEmail";
 import MyOrders from "./components/MyOrders";
 import Profile from "./components/Profile";
 import TrackOrder from "./components/TrackOrder";
@@ -47,7 +58,8 @@ export interface CartItem {
 type AddCartItem = Omit<CartItem, "variantKey" | "backendItemId">;
 
 function mapCart(data: any): CartItem[] {
-  if (data?.guestToken) localStorage.setItem("esia-guest-token", String(data.guestToken));
+  if (data?.guestToken)
+    localStorage.setItem("esia-guest-token", String(data.guestToken));
   if (!Array.isArray(data?.items)) return [];
   return data.items.map((item: any) => ({
     variantKey: String(item.id),
@@ -79,24 +91,64 @@ function ProductRoute({
 }) {
   const { productId } = useParams();
   if (!productId) return <Navigate to="/" replace />;
-  return <ProductDetail key={productId} productId={productId} onNavigate={onNavigate} cart={cart} onAddToCart={onAddToCart} showGuestSignIn={showGuestSignIn} />;
+  return (
+    <ProductDetail
+      key={productId}
+      productId={productId}
+      onNavigate={onNavigate}
+      cart={cart}
+      onAddToCart={onAddToCart}
+      showGuestSignIn={showGuestSignIn}
+    />
+  );
 }
 
-function CategoryRoute(props: Omit<ComponentProps<typeof Storefront>, "view" | "categorySlug">) {
+function CategoryRoute(
+  props: Omit<ComponentProps<typeof Storefront>, "view" | "categorySlug">,
+) {
   const { slug } = useParams();
   return <Storefront {...props} view="category" categorySlug={slug} />;
 }
 
-function TrackedOrderRoute({ onNavigate }: { onNavigate: (view: string, value?: string) => void }) {
+function TrackedOrderRoute({
+  onNavigate,
+}: {
+  onNavigate: (view: string, value?: string) => void;
+}) {
   const { orderNumber } = useParams();
-  return <TrackOrder key={orderNumber ?? "lookup"} initialOrderNumber={orderNumber} onNavigate={onNavigate} />;
+  return (
+    <TrackOrder
+      key={orderNumber ?? "lookup"}
+      initialOrderNumber={orderNumber}
+      onNavigate={onNavigate}
+    />
+  );
 }
 
-function ProtectedRoute({ user, isLoading, role, children }: { user: any; isLoading: boolean; role?: "user" | "admin"; children: ReactNode }) {
+function ProtectedRoute({
+  user,
+  isLoading,
+  role,
+  children,
+}: {
+  user: any;
+  isLoading: boolean;
+  role?: "user" | "admin";
+  children: ReactNode;
+}) {
   const location = useLocation();
-  if (isLoading) return <main className="grid min-h-screen place-items-center">جارٍ التحقق من الجلسة...</main>;
-  if (!user) return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
-  if (role && user.role !== role) return <Navigate to={user.role === "admin" ? "/admin-orders" : "/"} replace />;
+  if (isLoading)
+    return (
+      <main className="grid min-h-screen place-items-center">
+        جارٍ التحقق من الجلسة...
+      </main>
+    );
+  if (!user)
+    return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
+  if (role && user.role !== role)
+    return (
+      <Navigate to={user.role === "admin" ? "/admin-orders" : "/"} replace />
+    );
   return <>{children}</>;
 }
 
@@ -116,8 +168,17 @@ function AppShell({
 }: {
   user: any;
   isLoading: boolean;
-  signIn: { emailPassword: (input: { email: string; password: string }) => Promise<any> };
-  signUp: { emailPassword: (input: { email: string; password: string; name?: string; phone?: string }) => Promise<any> };
+  signIn: {
+    emailPassword: (input: { email: string; password: string }) => Promise<any>;
+  };
+  signUp: {
+    emailPassword: (input: {
+      email: string;
+      password: string;
+      name?: string;
+      phone?: string;
+    }) => Promise<any>;
+  };
   signOut: { signOut: () => Promise<void> };
   error: { message: string } | null;
   refreshProfile?: () => Promise<unknown>;
@@ -134,17 +195,27 @@ function AppShell({
     setCartError(null);
     try {
       if (user?.role === "user") {
-        const guestData = guestCartItems.current.length > 0 ? null : await cartService.getGuestCart();
-        const guestItems = guestCartItems.current.length > 0 ? guestCartItems.current : mapCart(guestData);
+        const guestData =
+          guestCartItems.current.length > 0
+            ? null
+            : await cartService.getGuestCart();
+        const guestItems =
+          guestCartItems.current.length > 0
+            ? guestCartItems.current
+            : mapCart(guestData);
         // Capture the guest token before dropping it so the server can delete
         // the absorbed guest cart row after merging into the DB user cart.
         const guestToken = localStorage.getItem("esia-guest-token");
-        if (guestItems.length > 0) await cartService.merge(guestItems.map((item) => ({
-          productId: Number(item.productId),
-          quantity: item.qty,
-          colorId: item.colorId,
-          size: item.size || undefined,
-        })), guestToken);
+        if (guestItems.length > 0)
+          await cartService.merge(
+            guestItems.map((item) => ({
+              productId: Number(item.productId),
+              quantity: item.qty,
+              colorId: item.colorId,
+              size: item.size || undefined,
+            })),
+            guestToken,
+          );
         guestCartItems.current = [];
         localStorage.removeItem("esia-guest-token");
       }
@@ -167,38 +238,60 @@ function AppShell({
     if (isLoading || !user || location.pathname !== "/auth") return;
     clearPendingEmail();
     const requestedPath = (location.state as { from?: string } | null)?.from;
-    const canReturnToRequestedPath = requestedPath && (
-      user.role === "admin"
+    const canReturnToRequestedPath =
+      requestedPath &&
+      (user.role === "admin"
         ? requestedPath.startsWith("/admin-")
-        : !requestedPath.startsWith("/admin-") && requestedPath !== "/auth"
+        : !requestedPath.startsWith("/admin-") && requestedPath !== "/auth");
+    navigate(
+      canReturnToRequestedPath
+        ? requestedPath
+        : user.role === "admin"
+          ? "/admin-orders"
+          : "/",
+      { replace: true },
     );
-    navigate(canReturnToRequestedPath ? requestedPath : user.role === "admin" ? "/admin-orders" : "/", { replace: true });
   }, [isLoading, user, location.pathname, location.state, navigate]);
 
-  const redirect = useCallback((view: string, value?: string) => {
-    let target = "/";
-    if (view.startsWith("category:")) target = "/category/" + encodeURIComponent(view.slice("category:".length));
-    else if (view.startsWith("track-order:")) target = "/track-order/" + encodeURIComponent(view.slice("track-order:".length));
-    else if (view === "home") target = "/";
-    else if (view === "dresses" || view === "bags" || view === "accessories") target = "/category/" + view;
-    else if (view === "product") target = value ? "/product/" + encodeURIComponent(value) : "/";
-    else if (view === "checkout") target = "/checkout";
-    else if (view === "auth") target = "/auth";
-    else if (view === "check-email") {
-      if (value) rememberPendingEmail(value);
-      navigate("/check-email", value ? { state: { email: value } } : undefined);
+  const redirect = useCallback(
+    (view: string, value?: string) => {
+      let target = "/";
+      if (view.startsWith("category:"))
+        target =
+          "/category/" + encodeURIComponent(view.slice("category:".length));
+      else if (view.startsWith("track-order:"))
+        target =
+          "/track-order/" +
+          encodeURIComponent(view.slice("track-order:".length));
+      else if (view === "home") target = "/";
+      else if (view === "dresses" || view === "bags" || view === "accessories")
+        target = "/category/" + view;
+      else if (view === "product")
+        target = value ? "/product/" + encodeURIComponent(value) : "/";
+      else if (view === "checkout") target = "/checkout";
+      else if (view === "auth") target = "/auth";
+      else if (view === "check-email") {
+        if (value) rememberPendingEmail(value);
+        navigate(
+          "/check-email",
+          value ? { state: { email: value } } : undefined,
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      } else if (view === "my-orders") target = "/my-orders";
+      else if (view === "profile") target = "/profile";
+      else if (view === "track-order")
+        target = value
+          ? "/track-order/" + encodeURIComponent(value)
+          : "/track-order";
+      else if (view === "admin-orders") target = "/admin-orders";
+      else if (view === "admin-products") target = "/admin-products";
+      else if (view === "admin-catalog") target = "/admin-catalog";
+      navigate(target);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    else if (view === "my-orders") target = "/my-orders";
-    else if (view === "profile") target = "/profile";
-    else if (view === "track-order") target = value ? "/track-order/" + encodeURIComponent(value) : "/track-order";
-    else if (view === "admin-orders") target = "/admin-orders";
-    else if (view === "admin-products") target = "/admin-products";
-    else if (view === "admin-catalog") target = "/admin-catalog";
-    navigate(target);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [navigate]);
+    },
+    [navigate],
+  );
 
   const applyCart = (data: any) => {
     const mappedItems = mapCart(data);
@@ -224,9 +317,10 @@ function AppShell({
 
   const updateItemQty = async (itemId: number, quantity: number) => {
     try {
-      const cart = quantity <= 0
-        ? await cartService.remove(itemId)
-        : await cartService.update(itemId, quantity);
+      const cart =
+        quantity <= 0
+          ? await cartService.remove(itemId)
+          : await cartService.update(itemId, quantity);
       applyCart(cart);
     } catch (updateError) {
       setCartError(getApiErrorMessage(updateError));
@@ -276,25 +370,32 @@ function AppShell({
     if (payload.city) formData.append("city", payload.city);
     if (payload.notes) formData.append("notes", payload.notes);
     formData.append("totalAmount", String(payload.total));
-    formData.append("items", JSON.stringify(payload.items.map((item) => ({
-        productId: Number(item.productId),
-        productName: item.name,
-        name: item.name,
-        unitPrice: item.price,
-        price: item.price,
-        quantity: item.qty,
-        qty: item.qty,
-        size: item.size || undefined,
-        colorId: item.colorId,
-      }))));
+    formData.append(
+      "items",
+      JSON.stringify(
+        payload.items.map((item) => ({
+          productId: Number(item.productId),
+          productName: item.name,
+          name: item.name,
+          unitPrice: item.price,
+          price: item.price,
+          quantity: item.qty,
+          qty: item.qty,
+          size: item.size || undefined,
+          colorId: item.colorId,
+        })),
+      ),
+    );
     formData.append("paymentMethod", DEFAULT_PAYMENT_METHOD);
+    formData.append("status", "accepted");
     formData.append("senderName", payload.senderName);
     formData.append("senderNumber", payload.senderNumber);
     formData.append("paymentAmount", String(payload.paymentAmount));
     formData.append("proofImage", payload.proofFile);
     const response = await ordersService.create(formData);
     const orderNumber = response?.order?.orderNumber;
-    if (!orderNumber) throw new Error("The server did not return an order number.");
+    if (!orderNumber)
+      throw new Error("The server did not return an order number.");
     return String(orderNumber);
   };
 
@@ -302,12 +403,26 @@ function AppShell({
     await signOut.signOut();
     navigate("/auth", { replace: true });
   };
-  const cartCount = useMemo(() => cartItems.reduce((sum, item) => sum + item.qty, 0), [cartItems]);
+  const cartCount = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.qty, 0),
+    [cartItems],
+  );
 
   if (isLoading) {
-    return <main className="grid min-h-screen place-items-center bg-[#fff8f7] text-[#382530]" role="status">جارٍ تحميل الجلسة...</main>;
+    return (
+      <main
+        className="grid min-h-screen place-items-center bg-[#fff8f7] text-[#382530]"
+        role="status"
+      >
+        جارٍ تحميل الجلسة...
+      </main>
+    );
   }
-  if (user?.role === "admin" && !location.pathname.startsWith("/admin-") && !["/auth", "/verify-email", "/reset-password"].includes(location.pathname)) {
+  if (
+    user?.role === "admin" &&
+    !location.pathname.startsWith("/admin-") &&
+    !["/auth", "/verify-email", "/reset-password"].includes(location.pathname)
+  ) {
     return <Navigate to="/admin-orders" replace />;
   }
 
@@ -319,24 +434,153 @@ function AppShell({
 
   return (
     <Routes>
-      <Route path="/" element={<Storefront view="home" {...sharedStoreProps} />} />
-      <Route path="/dresses" element={<Storefront view="category" categorySlug="dresses" {...sharedStoreProps} />} />
-      <Route path="/bags" element={<Storefront view="category" categorySlug="bags" {...sharedStoreProps} />} />
-      <Route path="/accessories" element={<Storefront view="category" categorySlug="accessories" {...sharedStoreProps} />} />
-      <Route path="/category/:slug" element={<CategoryRoute {...sharedStoreProps} />} />
-      <Route path="/product/:productId" element={<ProductRoute cart={cartCount} onAddToCart={addToCart} onNavigate={redirect} showGuestSignIn={!user} />} />
-      <Route path="/checkout" element={<Checkout items={cartItems} loading={cartLoading} cartError={cartError} savedInfo={user?.role === "user" ? { name: user.name, email: user.email, phone: user.phone, address: user.address, city: user.city } : null} onRetryCart={loadCart} onNavigate={redirect} onRemoveItem={removeItem} onUpdateQty={updateItemQty} onClearCart={clearCart} onPlaceOrder={placeOrder} />} />
-      <Route path="/track-order" element={<TrackOrder onNavigate={redirect} />} />
-      <Route path="/track-order/:orderNumber" element={<TrackedOrderRoute onNavigate={redirect} />} />
-      <Route path="/auth" element={<AuthPage user={user} isLoading={isLoading} signIn={signIn} signUp={signUp} signOut={signOut} error={error} onContinueAsGuest={() => navigate("/", { replace: true })} onRequireVerification={(email) => redirect("check-email", email)} />} />
+      <Route
+        path="/"
+        element={<Storefront view="home" {...sharedStoreProps} />}
+      />
+      <Route
+        path="/dresses"
+        element={
+          <Storefront
+            view="category"
+            categorySlug="dresses"
+            {...sharedStoreProps}
+          />
+        }
+      />
+      <Route
+        path="/bags"
+        element={
+          <Storefront
+            view="category"
+            categorySlug="bags"
+            {...sharedStoreProps}
+          />
+        }
+      />
+      <Route
+        path="/accessories"
+        element={
+          <Storefront
+            view="category"
+            categorySlug="accessories"
+            {...sharedStoreProps}
+          />
+        }
+      />
+      <Route
+        path="/category/:slug"
+        element={<CategoryRoute {...sharedStoreProps} />}
+      />
+      <Route
+        path="/product/:productId"
+        element={
+          <ProductRoute
+            cart={cartCount}
+            onAddToCart={addToCart}
+            onNavigate={redirect}
+            showGuestSignIn={!user}
+          />
+        }
+      />
+      <Route
+        path="/checkout"
+        element={
+          <Checkout
+            items={cartItems}
+            loading={cartLoading}
+            cartError={cartError}
+            savedInfo={
+              user?.role === "user"
+                ? {
+                    name: user.name,
+                    email: user.email,
+                    phone: user.phone,
+                    address: user.address,
+                    city: user.city,
+                  }
+                : null
+            }
+            onRetryCart={loadCart}
+            onNavigate={redirect}
+            onRemoveItem={removeItem}
+            onUpdateQty={updateItemQty}
+            onClearCart={clearCart}
+            onPlaceOrder={placeOrder}
+          />
+        }
+      />
+      <Route
+        path="/track-order"
+        element={<TrackOrder onNavigate={redirect} />}
+      />
+      <Route
+        path="/track-order/:orderNumber"
+        element={<TrackedOrderRoute onNavigate={redirect} />}
+      />
+      <Route
+        path="/auth"
+        element={
+          <AuthPage
+            user={user}
+            isLoading={isLoading}
+            signIn={signIn}
+            signUp={signUp}
+            signOut={signOut}
+            error={error}
+            onContinueAsGuest={() => navigate("/", { replace: true })}
+            onRequireVerification={(email) => redirect("check-email", email)}
+          />
+        }
+      />
       <Route path="/check-email" element={<CheckEmail />} />
       <Route path="/verify-email" element={<EmailVerification />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/my-orders" element={<ProtectedRoute user={user} isLoading={isLoading} role="user"><MyOrders onNavigate={redirect} /></ProtectedRoute>} />
-      <Route path="/profile" element={<ProtectedRoute user={user} isLoading={isLoading} role="user"><Profile user={user} onNavigate={redirect} onLogout={logout} onRefreshUser={refreshProfile} /></ProtectedRoute>} />
-      <Route path="/admin-orders" element={<ProtectedRoute user={user} isLoading={isLoading} role="admin"><AdminOrders onNavigate={redirect} onLogout={logout} /></ProtectedRoute>} />
-      <Route path="/admin-products" element={<ProtectedRoute user={user} isLoading={isLoading} role="admin"><AdminProducts onNavigate={redirect} onLogout={logout} /></ProtectedRoute>} />
-      <Route path="/admin-catalog" element={<ProtectedRoute user={user} isLoading={isLoading} role="admin"><AdminCatalog onNavigate={redirect} onLogout={logout} /></ProtectedRoute>} />
+      <Route
+        path="/my-orders"
+        element={
+          <ProtectedRoute user={user} isLoading={isLoading} role="user">
+            <MyOrders onNavigate={redirect} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute user={user} isLoading={isLoading} role="user">
+            <Profile
+              user={user}
+              onNavigate={redirect}
+              onLogout={logout}
+              onRefreshUser={refreshProfile}
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin-orders"
+        element={
+          <ProtectedRoute user={user} isLoading={isLoading} role="admin">
+            <AdminOrders onNavigate={redirect} onLogout={logout} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin-products"
+        element={
+          <ProtectedRoute user={user} isLoading={isLoading} role="admin">
+            <AdminProducts onNavigate={redirect} onLogout={logout} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin-catalog"
+        element={
+          <ProtectedRoute user={user} isLoading={isLoading} role="admin">
+            <AdminCatalog onNavigate={redirect} onLogout={logout} />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

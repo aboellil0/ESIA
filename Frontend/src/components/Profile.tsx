@@ -7,16 +7,9 @@ import type { AppUser } from "../lib/authSession";
 type Tab = "info" | "orders" | "security";
 
 const statusLabels: Record<string, string> = {
-  accepted: "مؤكد",
+  accepted: "تم تأكيد الطلب",
   rejected: "مرفوض",
   shipped: "تم الشحن",
-};
-
-const paymentStatusLabels: Record<string, string> = {
-  not_submitted: "لم يُرسل",
-  submitted: "قيد المراجعة",
-  verified: "تم التحقق",
-  rejected: "مرفوض",
 };
 
 const inputClass =
@@ -115,7 +108,10 @@ export default function Profile({
     isVerified: fresh?.isVerified ?? user.isVerified,
   };
 
-  const initial = (shown.name || shown.email || "؟").trim().charAt(0).toUpperCase();
+  const initial = (shown.name || shown.email || "؟")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
 
   const loadOrders = useCallback(async () => {
     setOrdersLoading(true);
@@ -210,7 +206,10 @@ export default function Profile({
     <main className="mx-auto min-h-screen max-w-[1000px] px-5 py-10">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-[0.14em]" style={{ color: "var(--gold)" }}>
+          <p
+            className="text-xs font-bold tracking-[0.14em]"
+            style={{ color: "var(--gold)" }}
+          >
             ESIA ACCOUNT
           </p>
           <h1 className="mt-2 font-marcellus text-3xl">حسابي</h1>
@@ -247,7 +246,9 @@ export default function Profile({
           {initial}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-bold">{profileLoading && !fresh ? "جارٍ التحميل..." : shown.name}</h2>
+          <h2 className="truncate text-lg font-bold">
+            {profileLoading && !fresh ? "جارٍ التحميل..." : shown.name}
+          </h2>
           <p className="truncate text-sm text-gray-600" dir="ltr">
             {shown.email}
           </p>
@@ -266,9 +267,16 @@ export default function Profile({
       </section>
 
       {profileError && (
-        <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+        >
           {profileError}
-          <button type="button" onClick={() => void loadProfile()} className="ms-3 underline">
+          <button
+            type="button"
+            onClick={() => void loadProfile()}
+            className="ms-3 underline"
+          >
             إعادة المحاولة
           </button>
         </p>
@@ -281,7 +289,10 @@ export default function Profile({
         <TabButton active={tab === "orders"} onClick={() => setTab("orders")}>
           طلباتي
         </TabButton>
-        <TabButton active={tab === "security"} onClick={() => setTab("security")}>
+        <TabButton
+          active={tab === "security"}
+          onClick={() => setTab("security")}
+        >
           الأمان
         </TabButton>
       </nav>
@@ -296,19 +307,33 @@ export default function Profile({
             بيانات التوصيل المحفوظة تُملأ تلقائياً عند إتمام الطلب.
           </p>
           {notice && (
-            <p role="status" className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-green-800">
+            <p
+              role="status"
+              className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-green-800"
+            >
               {notice}
             </p>
           )}
           {error && (
-            <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700"
+            >
               {error}
             </p>
           )}
-          <form onSubmit={saveProfile} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <form
+            onSubmit={saveProfile}
+            className="mt-4 grid gap-3 sm:grid-cols-2"
+          >
             <label className="text-sm">
               الاسم الكامل
-              <input value={name} onChange={(e) => setName(e.target.value)} required className={inputClass} />
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className={inputClass}
+              />
             </label>
             <label className="text-sm">
               رقم الهاتف
@@ -322,11 +347,21 @@ export default function Profile({
             </label>
             <label className="text-sm sm:col-span-2">
               البريد الإلكتروني
-              <input value={shown.email} readOnly disabled dir="ltr" className={inputClass + " opacity-60"} />
+              <input
+                value={shown.email}
+                readOnly
+                disabled
+                dir="ltr"
+                className={inputClass + " opacity-60"}
+              />
             </label>
             <label className="text-sm">
               المدينة
-              <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} />
+              <input
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className={inputClass}
+              />
             </label>
             <label className="text-sm">
               العنوان
@@ -352,7 +387,9 @@ export default function Profile({
           {!shown.isVerified && (
             <div className="mt-5 rounded-2xl bg-[#fbf5ef] p-4 text-sm">
               <p className="font-semibold">بريدك غير مؤكد بعد.</p>
-              <p className="mt-1 text-gray-600">أكّدي بريدك لتتمكني من الطلب وتتبع الشحنات.</p>
+              <p className="mt-1 text-gray-600">
+                أكّدي بريدك لتتمكني من الطلب وتتبع الشحنات.
+              </p>
               <button
                 type="button"
                 onClick={() => void resendVerification()}
@@ -369,9 +406,16 @@ export default function Profile({
       {tab === "orders" && (
         <section className="mt-4">
           {ordersError && (
-            <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+            >
               {ordersError}
-              <button type="button" onClick={() => void loadOrders()} className="ms-3 underline">
+              <button
+                type="button"
+                onClick={() => void loadOrders()}
+                className="ms-3 underline"
+              >
                 إعادة المحاولة
               </button>
             </p>
@@ -386,7 +430,11 @@ export default function Profile({
               style={{ borderColor: "var(--line)" }}
             >
               <p>لا توجد طلبات مرتبطة بهذا الحساب.</p>
-              <button type="button" onClick={() => onNavigate("home")} className="mt-4 underline">
+              <button
+                type="button"
+                onClick={() => onNavigate("home")}
+                className="mt-4 underline"
+              >
                 تصفحي المنتجات
               </button>
             </div>
@@ -406,14 +454,17 @@ export default function Profile({
                       {order.orderNumber}
                     </strong>
                     <span className="text-xs text-gray-500">
-                      {order.createdAt ? new Date(order.createdAt).toLocaleDateString("ar-EG") : ""}
+                      {order.createdAt
+                        ? new Date(order.createdAt).toLocaleDateString("ar-EG")
+                        : ""}
                     </span>
                   </span>
                   <span className="text-sm">
-                    {statusLabels[order.status] ?? order.status} ·{" "}
-                    {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
+                    {statusLabels[order.status] ?? order.status}
                   </span>
-                  <strong>{Number(order.totalAmount).toLocaleString()} ج.م</strong>
+                  <strong>
+                    {Number(order.totalAmount).toLocaleString()} ج.م
+                  </strong>
                 </button>
               ))}
             </div>
@@ -427,14 +478,22 @@ export default function Profile({
           style={{ borderColor: "var(--line)" }}
         >
           <h2 className="text-lg font-bold">تغيير كلمة المرور</h2>
-          <p className="mt-1 text-sm text-gray-600">أدخلي كلمتك الحالية ثم اختاري كلمة جديدة.</p>
+          <p className="mt-1 text-sm text-gray-600">
+            أدخلي كلمتك الحالية ثم اختاري كلمة جديدة.
+          </p>
           {pwNotice && (
-            <p role="status" className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-green-800">
+            <p
+              role="status"
+              className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-green-800"
+            >
               {pwNotice}
             </p>
           )}
           {pwError && (
-            <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700"
+            >
               {pwError}
             </p>
           )}
@@ -494,7 +553,11 @@ export default function Profile({
       )}
 
       {selected && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
           <section className="mx-auto my-10 max-w-2xl rounded-3xl bg-white p-6">
             <div className="flex justify-between">
               <h2 className="text-xl font-bold" dir="ltr">
@@ -505,14 +568,18 @@ export default function Profile({
               </button>
             </div>
             <p className="mt-3 text-sm">
-              الحالة: {statusLabels[selected.status] ?? selected.status} · الدفع:{" "}
-              {paymentStatusLabels[selected.paymentStatus] ?? selected.paymentStatus}
+              الحالة: {statusLabels[selected.status] ?? selected.status}
             </p>
             <div className="mt-5 space-y-2">
               {selected.items?.map((item: any) => (
-                <div key={item.id} className="flex justify-between rounded-xl bg-[#fbf5ef] p-3 text-sm">
+                <div
+                  key={item.id}
+                  className="flex justify-between rounded-xl bg-[#fbf5ef] p-3 text-sm"
+                >
                   <span>
-                    {item.productName} × {item.quantity} · {item.colorNameAr ?? item.colorNameEn ?? "—"} · {item.size ?? "—"}
+                    {item.productName} × {item.quantity} ·{" "}
+                    {item.colorNameAr ?? item.colorNameEn ?? "—"} ·{" "}
+                    {item.size ?? "—"}
                   </span>
                   <span>{Number(item.unitPrice).toLocaleString()} ج.م</span>
                 </div>
@@ -544,8 +611,16 @@ function TabButton({
       className="rounded-full border px-4 py-2 text-sm font-semibold"
       style={
         active
-          ? { background: "var(--rose-deep)", color: "#fff", borderColor: "var(--rose-deep)" }
-          : { background: "#fff", color: "var(--plum-soft)", borderColor: "var(--line)" }
+          ? {
+              background: "var(--rose-deep)",
+              color: "#fff",
+              borderColor: "var(--rose-deep)",
+            }
+          : {
+              background: "#fff",
+              color: "var(--plum-soft)",
+              borderColor: "var(--line)",
+            }
       }
     >
       {children}

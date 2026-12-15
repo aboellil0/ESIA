@@ -3,16 +3,7 @@
 // ──────────────────────────────────────────────
 export type UserRole = "user" | "admin";
 
-export type OrderStatus =
-  | "accepted"
-  | "rejected"
-  | "shipped";
-
-export type PaymentStatus =
-  | "not_submitted"
-  | "submitted"
-  | "verified"
-  | "rejected";
+export type OrderStatus = "accepted" | "rejected" | "shipped";
 
 export type PaymentMethod = "vodafone_cash";
 
@@ -129,7 +120,6 @@ export interface BackendOrder {
   totalAmount: number;
   trackingNumber: string | null;
   notes: string | null;
-  paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod | null;
   senderName: string | null;
   senderAccount: string | null;
@@ -140,7 +130,6 @@ export interface BackendOrder {
   paymentSubmittedAt: string | null;
   paymentVerifiedAt: string | null;
   paymentVerifiedBy: number | null;
-  rejectionReason: string | null;
   reviewedAt: string | null;
   createdAt: string;
   updatedAt: string;
