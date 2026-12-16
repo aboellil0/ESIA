@@ -28,9 +28,9 @@ interface CreateOrderInput {
   notes?: string;
   paymentData?: {
     paymentMethod: PaymentMethod;
-    senderName: string;
-    senderAccount: string | null;
-    senderNumber: string;
+    senderName?: string | null;
+    senderAccount?: string | null;
+    senderNumber?: string | null;
     proofImageUrl: string;
     amount: number;
     notes?: string;

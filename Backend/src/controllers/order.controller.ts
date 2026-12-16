@@ -3,7 +3,7 @@ import { OrderService } from "../services/order.service";
 import { asyncHandler } from "../utils/asyncHandler";
 import { AppError } from "../utils/AppError";
 import { OrderStatus } from "../models/enums";
-import { PaymentMethod, PaymentStatus } from "../models/enums";
+import { PaymentMethod, PaymentStatus, UserRole } from "../models/enums";
 import { toUrlPath } from "../middlewares/upload.middleware";
 import { AppDataSource } from "../config/data-source";
 import { Order } from "../models/Order";
@@ -72,7 +72,11 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   }
   const paymentTotal = typeof paymentAmount === "string" ? Number(paymentAmount) : paymentAmount;
 
-  if (!customerName || !email || !phone || !address || !itemsParsed) {
+  // Signed-in customers must order with their account email — never a body override.
+  const accountEmail = req.user?.role === UserRole.USER ? req.user.email : undefined;
+  const orderEmail = accountEmail ?? email;
+
+  if (!customerName || !orderEmail || !phone || !address || !itemsParsed) {
     throw new AppError("Missing required fields: customerName, email, phone, address, items", 400);
   }
 
@@ -96,10 +100,10 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   }
 
   // If any payment field is provided, validate all required payment fields
-  const hasPaymentFields = paymentMethod || senderName || senderNumber || proofImageUrl || paymentTotal;
+  const hasPaymentFields = Boolean(paymentMethod || proofImageUrl || paymentTotal);
   if (hasPaymentFields) {
-    if (!paymentMethod || !senderName || !senderNumber || !proofImageUrl || !paymentTotal) {
-      throw new AppError("Missing required payment fields: paymentMethod, senderName, senderNumber, proofImageUrl, paymentAmount", 400);
+    if (!paymentMethod || !proofImageUrl || !paymentTotal) {
+      throw new AppError("Missing required payment fields: paymentMethod, proofImageUrl, paymentAmount", 400);
     }
     if (!Object.values(PaymentMethod).includes(paymentMethod)) {
       throw new AppError("Invalid payment method", 400);
@@ -114,7 +118,7 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
 
   const order = await OrderService.createOrder({
     customerName,
-    email,
+    email: orderEmail,
     phone,
     address,
     city,
@@ -125,9 +129,9 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
     // Pass payment data if provided
     paymentData: hasPaymentFields ? {
       paymentMethod,
-      senderName,
+      senderName: senderName ?? null,
       senderAccount: senderAccount ?? null,
-      senderNumber,
+      senderNumber: senderNumber ?? null,
       proofImageUrl: proofImageUrl!,
       amount: paymentTotal,
       notes: paymentNotes,

@@ -30,8 +30,6 @@ interface Props {
     city?: string;
     items: CartItem[];
     total: number;
-    senderName: string;
-    senderNumber: string;
     paymentAmount: number;
     proofFile: File;
     notes?: string;
@@ -59,6 +57,9 @@ export default function Checkout({
 }: Props) {
   const [customerName, setCustomerName] = useState("");
   const [email, setEmail] = useState("");
+  // Signed-in shoppers order with their account email; the field is locked.
+  const emailLocked = Boolean(savedInfo?.email);
+  const lockedEmail = savedInfo?.email ?? "";
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
@@ -71,13 +72,10 @@ export default function Checkout({
     if (prefilled.current || !savedInfo) return;
     prefilled.current = true;
     if (savedInfo.name) setCustomerName((v) => v || savedInfo.name || "");
-    if (savedInfo.email) setEmail((v) => v || savedInfo.email || "");
     if (savedInfo.phone) setPhone((v) => v || savedInfo.phone || "");
     if (savedInfo.address) setAddress((v) => v || savedInfo.address || "");
     if (savedInfo.city) setCity((v) => v || savedInfo.city || "");
   }, [savedInfo]);
-  const [senderName, setSenderName] = useState("");
-  const [senderNumber, setSenderNumber] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -141,14 +139,12 @@ export default function Checkout({
     try {
       const number = await onPlaceOrder({
         customerName: customerName.trim(),
-        email: email.trim(),
+        email: emailLocked ? lockedEmail : email.trim(),
         phone: phone.trim(),
         address: address.trim(),
         city: city.trim() || undefined,
         items,
         total,
-        senderName: senderName.trim(),
-        senderNumber: senderNumber.trim(),
         paymentAmount: depositAmount,
         proofFile: receiptFile,
         notes: notes.trim() || undefined,
@@ -384,6 +380,12 @@ export default function Checkout({
                   الدفع غير متاح حالياً: لم يقم المتجر بإعداد رقم التحويل بعد، لذلك لا يمكن تأكيد الطلبات.
                 </p>
               )}
+              <p
+                className="mt-3 border-t pt-3 font-semibold"
+                style={{ borderColor: "var(--line)" }}
+              >
+                الشحن من ٥ ل ١٠ ايام
+              </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm">
@@ -400,11 +402,23 @@ export default function Checkout({
                 <input
                   required
                   type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  className={inputClass}
+                  value={emailLocked ? lockedEmail : email}
+                  onChange={(event) => {
+                    if (!emailLocked) setEmail(event.target.value);
+                  }}
+                  readOnly={emailLocked}
+                  aria-readonly={emailLocked}
+                  title={emailLocked ? "البريد الإلكتروني مرتبط بحسابك ولا يمكن تعديله" : undefined}
+                  className={`${inputClass} ${
+                    emailLocked ? "cursor-not-allowed bg-gray-100 text-gray-500" : ""
+                  }`}
                   dir="ltr"
                 />
+                {emailLocked && (
+                  <span className="mt-1 block text-xs text-gray-500">
+                    مرتبط بحسابك ولا يمكن تعديله
+                  </span>
+                )}
               </label>
               <label className="text-sm">
                 رقم الهاتف *
@@ -445,26 +459,7 @@ export default function Checkout({
                   className={inputClass}
                 />
               </label>
-              <label className="text-sm">
-                اسم المرسل *
-                <input
-                  required
-                  value={senderName}
-                  onChange={(event) => setSenderName(event.target.value)}
-                  className={inputClass}
-                />
-              </label>
-              <label className="text-sm">
-                رقم المرسل *
-                <input
-                  required
-                  value={senderNumber}
-                  onChange={(event) => setSenderNumber(event.target.value)}
-                  className={inputClass}
-                  dir="ltr"
-                />
-              </label>
-              <label className="text-sm">
+              <label className="text-sm sm:col-span-2">
                 إيصال التحويل *
                 <input
                   required

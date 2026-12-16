@@ -356,8 +356,6 @@ function AppShell({
     city?: string;
     items: CartItem[];
     total: number;
-    senderName: string;
-    senderNumber: string;
     paymentAmount: number;
     proofFile: File;
     notes?: string;
@@ -388,8 +386,6 @@ function AppShell({
     );
     formData.append("paymentMethod", DEFAULT_PAYMENT_METHOD);
     formData.append("status", "accepted");
-    formData.append("senderName", payload.senderName);
-    formData.append("senderNumber", payload.senderNumber);
     formData.append("paymentAmount", String(payload.paymentAmount));
     formData.append("proofImage", payload.proofFile);
     const response = await ordersService.create(formData);
