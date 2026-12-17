@@ -24,6 +24,7 @@ type Order = {
     size?: string | null;
     colorNameAr?: string | null;
     colorNameEn?: string | null;
+    colorHex?: string | null;
   }>;
 };
 
@@ -344,6 +345,53 @@ export default function AdminOrders({
             <p className="mt-4 text-sm">
               <strong>ملاحظات:</strong> {selected.notes || "—"}
             </p>
+
+            <section
+              className="mt-6 rounded-2xl border p-4"
+              style={{ borderColor: "var(--line)" }}
+            >
+              <p className="mb-3 text-sm font-semibold">المنتجات المطلوبة</p>
+              {selected.items && selected.items.length > 0 ? (
+                <div className="space-y-2">
+                  {selected.items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="rounded-xl bg-[#fbf5ef] p-3 text-sm"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <strong>{item.productName}</strong>
+                        <span>
+                          {Number(item.unitPrice).toLocaleString()} ج.م ×{" "}
+                          {item.quantity} ={" "}
+                          <strong>
+                            {(
+                              Number(item.unitPrice) * Number(item.quantity)
+                            ).toLocaleString()}{" "}
+                            ج.م
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-600">
+                        <span className="flex items-center gap-1">
+                          اللون:
+                          {item.colorHex && (
+                            <span
+                              className="inline-block h-4 w-4 rounded-full border"
+                              style={{ background: item.colorHex }}
+                            />
+                          )}
+                          {item.colorNameAr ?? item.colorNameEn ?? "—"}
+                        </span>
+                        <span>المقاس: {item.size || "—"}</span>
+                        <span>الكمية: {item.quantity}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">لا توجد منتجات في هذا الطلب</p>
+              )}
+            </section>
 
             <section
               className="mt-6 grid gap-3 rounded-2xl border p-4 md:grid-cols-[1fr_1fr_auto]"

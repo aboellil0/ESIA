@@ -267,7 +267,8 @@ class OrderServiceImpl {
       order.paymentVerifiedBy = adminId;
     }
 
-    return this.orderRepo.save(order);
+    await this.orderRepo.save(order);
+    return (await this.getOrderById(order.id)) ?? order;
   }
 
   async verifyPayment(orderId: number, adminId: number, action: "verify" | "reject", rejectionReason?: string): Promise<Order> {
@@ -298,7 +299,8 @@ class OrderServiceImpl {
       order.reviewedAt = new Date();
     }
 
-    return this.orderRepo.save(order);
+    await this.orderRepo.save(order);
+    return (await this.getOrderById(order.id)) ?? order;
   }
 
   async updateOrderNotes(orderId: number, notes: string): Promise<Order> {
@@ -307,7 +309,8 @@ class OrderServiceImpl {
       throw new AppError("Order not found", 404);
     }
     order.notes = notes;
-    return this.orderRepo.save(order);
+    await this.orderRepo.save(order);
+    return (await this.getOrderById(order.id)) ?? order;
   }
 }
 
